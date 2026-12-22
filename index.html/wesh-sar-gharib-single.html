@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="وش صار غريب؟ لعبة عربية لكشف الشي الغريب في المشهد قبل ما يخلص الوقت">
+  <meta name="theme-color" content="#3A1C8F">
+  <title>وش صار غريب؟</title>
+  <style>
+/* وش صار غريب؟ — هوية: خطوط سوداء عريضة، ظلال صلبة، ألوان مسطحة */
+
+:root {
+  --purple: #7b4dff;
+  --deep: #3a1c8f;
+  --coral: #ff6b5b;
+  --yellow: #ffd93d;
+  --mint: #5ee6b0;
+  --sky: #7ec8ff;
+  --cream: #fff4e0;
+  --ink: #111111;
+  --white: #ffffff;
+  --shadow-lg: 8px 8px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+  --font: "Segoe UI", Tahoma, "Geeza Pro", "Arial Black", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--purple);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* نقاط خلفية مسطحة بنفس لون الحبر */
+.bg-dots {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.22) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 14px 56px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+/* ---------- الشريط العلوي والشعار ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.logo {
+  margin: 0;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--yellow);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    0 6px 0 var(--ink);
+}
+
+.logo span { color: var(--coral); }
+
+.sticker {
+  display: inline-block;
+  background: var(--coral);
+  color: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 18px;
+  margin: 2px 0 16px;
+  font-size: 20px;
+  font-weight: 900;
+  transform: rotate(-3deg);
+  box-shadow: var(--shadow-sm);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ---------- البطاقات ---------- */
+
+.card {
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: var(--shadow-md);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+  text-align: center;
+}
+
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  margin: 4px 0 6px;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+}
+
+input:focus, select:focus, .btn:focus-visible, .mini:focus-visible, .icon-btn:focus-visible {
+  outline: 4px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.row input { flex: 1; }
+
+select { margin-bottom: 4px; }
+
+/* ---------- الأزرار ---------- */
+
+.btn {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-coral { background: var(--coral); color: var(--white); text-shadow: 2px 2px 0 var(--ink); }
+.btn-yellow { background: var(--yellow); }
+.btn-mint { background: var(--mint); }
+.btn-purple { background: var(--purple); color: var(--white); text-shadow: 2px 2px 0 var(--ink); }
+.btn-ghost { background: var(--white); }
+
+.btn.full { display: block; width: 100%; margin-top: 14px; }
+
+.btn.big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  font-size: 22px;
+  margin-bottom: 12px;
+  padding: 14px 18px;
+}
+
+.btn.big .sub {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 4px;
+  opacity: 0.9;
+}
+
+.btn.huge {
+  flex: 1;
+  font-size: clamp(22px, 6.5vw, 30px);
+  padding: 18px 10px;
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.icon-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+.mini {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  padding: 4px 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+.mini:active { transform: translate(2px, 2px); box-shadow: none; }
+
+/* ---------- الشاشات ---------- */
+
+.screen { display: none; }
+.screen.active { display: block; animation: rise 0.35s ease-out; }
+
+/* ---------- الرئيسية ---------- */
+
+.modes .btn.big:last-of-type { margin-bottom: 4px; }
+
+.best-line {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 16px;
+}
+
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.row-item .rank {
+  min-width: 34px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.row-item .flag { font-size: 22px; }
+
+.bwrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bname {
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bmeta { font-size: 12px; opacity: 0.7; }
+
+.row-item .pts {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--purple);
+}
+
+.empty {
+  text-align: center;
+  padding: 12px;
+  font-size: 15px;
+  opacity: 0.75;
+  list-style: none;
+}
+
+.home-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-actions .btn { flex: 1; min-width: 150px; }
+
+.foot {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: var(--white);
+  font-size: 14px;
+  padding: 18px 12px 28px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.foot b { color: var(--yellow); }
+
+/* ---------- الواجهة أثناء اللعب ---------- */
+
+.hud { padding: 12px 14px; margin-bottom: 14px; }
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hearts {
+  font-size: 28px;
+  color: var(--coral);
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 0 var(--ink);
+  min-width: 110px;
+}
+
+.hud-block { text-align: center; }
+
+.hud-block small { display: block; font-size: 12px; opacity: 0.7; }
+
+.hud-block b {
+  display: block;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.sub-row {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.hud-buttons { display: flex; gap: 6px; }
+
+.timer {
+  height: 20px;
+  margin-top: 10px;
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--mint);
+  border-left: 0;
+}
+
+.timer-fill.low {
+  background: var(--coral);
+  animation: blink 0.5s steps(2) infinite;
+}
+
+.timer-txt {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.question-box {
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.question-box p {
+  margin: 0;
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 900;
+}
+
+.stage-wrap {
+  position: relative;
+  border: 5px solid var(--ink);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+}
+
+.stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+  animation: rise 0.25s ease-out;
+}
+
+.stage.shake { animation: shake 0.45s ease-in-out; }
+
+.hint-box {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 6;
+  stroke-dasharray: 14 10;
+  animation: dash 0.8s linear infinite;
+}
+
+.box-ok {
+  fill: rgba(94, 230, 176, 0.35);
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+.box-miss {
+  fill: rgba(255, 107, 91, 0.35);
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-dasharray: 12 8;
+}
+
+.pops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pop {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(30px, 8vw, 46px);
+  font-weight: 900;
+  color: var(--white);
+  white-space: nowrap;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink);
+  animation: pop 0.9s ease-out forwards;
+}
+
+.pop.good { color: var(--mint); }
+.pop.bad { color: var(--coral); }
+.pop.info { color: var(--sky); }
+
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+}
+
+.flash.show { animation: flashAnim 0.38s ease-out; }
+.flash.good { background: var(--mint); }
+.flash.bad { background: var(--coral); }
+
+.hint-msg {
+  min-height: 26px;
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 18px;
+  color: var(--white);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.answers {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tools {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.tool {
+  flex: 1;
+  min-width: 110px;
+  font-size: 15px;
+  padding: 10px 8px;
+  background: var(--white);
+}
+
+.tool b {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 8px;
+  color: var(--white);
+  background: var(--ink);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.tool.active { background: var(--mint); }
+
+.tip {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--white);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+/* ---------- شاشة النتيجة ---------- */
+
+.over-card { text-align: center; }
+
+.over-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.big-score {
+  margin: 8px 0;
+  font-size: clamp(64px, 20vw, 108px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--coral);
+  text-shadow:
+    4px 4px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    2px 2px 0 var(--ink);
+}
+
+.over-record {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  flex: 1;
+  min-width: 100px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.stat small { display: block; font-size: 13px; opacity: 0.7; }
+.stat b { font-size: 22px; font-weight: 900; }
+
+.unlocks { margin-top: 14px; }
+
+.unlock-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.chip {
+  display: inline-block;
+  margin: 4px;
+  padding: 6px 12px;
+  background: var(--mint);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 900;
+}
+
+.over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.over-actions .btn { width: 100%; font-size: 20px; }
+
+/* ---------- النوافذ المنبثقة ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 17, 17, 0.6);
+}
+
+.overlay.show { display: flex; }
+
+.panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--cream);
+  border: 5px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  padding: 20px;
+  animation: rise 0.3s ease-out;
+}
+
+.panel.center { text-align: center; }
+
+.panel p { font-size: 16px; line-height: 1.7; margin: 0 0 10px; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.count {
+  background: var(--purple);
+  color: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-weight: 900;
+}
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.dex-card {
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  padding: 8px;
+  text-align: center;
+}
+
+.dex-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--sky);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.dex-card b {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.dex-card small { font-size: 12px; opacity: 0.75; }
+
+.dex-card.locked { background: #e6e0d4; }
+.dex-card.locked svg { filter: grayscale(1) brightness(0.45); }
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 99;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--white);
+  border: 3px solid var(--yellow);
+  border-radius: 14px;
+  font-weight: 900;
+  text-align: center;
+  transform: translate(-50%, 160%);
+  transition: transform 0.3s ease;
+}
+
+.toast.show { transform: translate(-50%, 0); }
+
+/* ---------- الحركات ---------- */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-1deg); }
+  40% { transform: translateX(10px) rotate(1deg); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes pop {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(1); }
+}
+
+@keyframes flashAnim {
+  0% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -48; }
+}
+
+@keyframes blink {
+  50% { opacity: 0.5; }
+}
+
+/* ---------- التكيّف مع الشاشات الصغيرة ---------- */
+
+@media (max-width: 420px) {
+  .btn { font-size: 16px; }
+  .btn.big { font-size: 19px; }
+  .logo { font-size: 30px; }
+  .hearts { min-width: 90px; font-size: 24px; }
+  .hud-block b { font-size: 24px; }
+  .answers { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- الواجهة الفخمة ---------- */
+.top-actions { display: flex; gap: 10px; }
+
+.hero {
+  text-align: center;
+  padding: 18px 12px 14px;
+  margin-bottom: 20px;
+  border: 5px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  background: repeating-conic-gradient(from 0deg at 50% 52%, var(--deep) 0 10deg, var(--purple) 10deg 20deg);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(30px, 9vw, 46px);
+  font-weight: 900;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink);
+}
+
+#hero-face {
+  display: block;
+  width: min(230px, 62%);
+  margin: 4px auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+#hero-face svg { display: block; width: 100%; }
+#hero-face:active { transform: scale(0.95) rotate(-3deg); }
+
+.hero-sub {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 16px;
+  font-size: 17px;
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mail {
+  display: block;
+  padding: 12px;
+  text-align: center;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+  <div class="bg-dots" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <h1 class="logo">وش صار <span>غريب؟</span></h1>
+      <div class="top-actions"><button id="btn-sound" class="icon-btn" type="button" aria-label="تشغيل أو كتم الصوت">🔊</button><button id="btn-settings" class="icon-btn" type="button" aria-label="الإعدادات">⚙️</button></div>
+    </header>
+
+    <!-- الرئيسية -->
+    <main id="screen-home" class="screen active">
+      <div class="hero"><p class="hero-title">وصار غريب عليك!</p><button id="hero-face" type="button" aria-label="غيّر تعبير الوجه"></button><p class="hero-sub">لقّ الغريب قبل ما يخلص الوقت</p></div>
+
+      <section class="card">
+        <label for="player-name">اسمك في لوحة المتصدرين</label>
+        <div class="row">
+          <input id="player-name" type="text" maxlength="16" autocomplete="nickname" placeholder="اكتب اسمك أو اضغط 🎲">
+          <button id="btn-dice" class="btn btn-ghost" type="button" aria-label="اسم عشوائي">🎲</button>
+        </div>
+        <label for="player-country">دولتك</label>
+        <select id="player-country"></select>
+      </section>
+
+      <section class="card modes">
+        <button class="btn btn-coral big" type="button" data-mode="march">
+          <span>🚶 المسيرة</span>
+          <span class="sub">مستويات تتسارع والوقت يقل تدريجياً</span>
+        </button>
+        <button class="btn btn-yellow big" type="button" data-mode="endless">
+          <span>♾️ اللانهائي</span>
+          <span class="sub">بدون حدود.. لين تغلط ثلاث مرات</span>
+        </button>
+        <button class="btn btn-mint big" type="button" data-mode="daily" id="btn-daily">
+          <span>🗓️ التحدي اليومي</span>
+          <span class="sub" id="daily-sub"></span>
+        </button>
+        <p id="best-line" class="best-line"></p>
+      </section>
+
+      <section class="card board">
+        <h2 class="card-title">🏆 لوحة المتصدرين</h2>
+        <ol id="board" class="board-list"></ol>
+        <p class="note">تُحفظ النتائج على جهازك · المطور <b>DE 3</b></p>
+      </section>
+
+      <div class="home-actions">
+        <button id="btn-dex" class="btn btn-purple" type="button">📖 ألبوم الوجوه</button>
+        <button id="btn-how" class="btn btn-ghost" type="button">❓ كيف تلعب</button>
+      </div>
+    </main>
+
+    <!-- اللعب -->
+    <main id="screen-game" class="screen">
+      <section class="card hud">
+        <div class="hud-row">
+          <div class="hearts" id="hearts" aria-label="الأرواح"></div>
+          <div class="hud-block">
+            <small>النقاط</small>
+            <b id="hud-score">0</b>
+          </div>
+          <div class="hud-block">
+            <small>المضاعف</small>
+            <b id="hud-mult">x1</b>
+          </div>
+        </div>
+        <div class="hud-row sub-row">
+          <span id="hud-level">المستوى 1</span>
+          <span id="hud-combo">سلسلة 0</span>
+          <span class="hud-buttons">
+            <button id="btn-pause" class="mini" type="button" aria-label="إيقاف مؤقت">⏸</button>
+            <button id="btn-quit" class="mini" type="button">خروج</button>
+          </span>
+        </div>
+        <div class="timer" aria-hidden="true"><div id="timer-fill" class="timer-fill"></div></div>
+        <div class="timer-txt"><span id="timer-sec">5.0</span> ث</div>
+      </section>
+
+      <div class="question-box">
+        <p id="question"></p>
+      </div>
+
+      <div class="stage-wrap">
+        <div id="stage" class="stage" role="application" aria-label="مسرح المشهد، اضغط على الشي الغريب"></div>
+        <div id="pops" class="pops" aria-hidden="true"></div>
+        <div id="flash" class="flash" aria-hidden="true"></div>
+      </div>
+      <p id="hint-msg" class="hint-msg" aria-live="polite"></p>
+
+      <div class="answers">
+        <button id="btn-strange" class="btn btn-coral huge" type="button">غريب! 😳</button>
+        <button id="btn-normal" class="btn btn-yellow huge" type="button">عادي 👌</button>
+      </div>
+
+      <div class="tools">
+        <button id="tool-hint" class="btn tool" type="button">💡 تلميح <b>3</b></button>
+        <button id="tool-freeze" class="btn tool" type="button">⏱️ +1.5 ث <b>2</b></button>
+        <button id="tool-shield" class="btn tool" type="button">🛡️ درع <b>2</b></button>
+      </div>
+      <p class="tip">اضغط مباشرة على الشي الغريب لتحصل على مكافأة الدقة 🎯</p>
+    </main>
+
+    <!-- النتيجة -->
+    <main id="screen-over" class="screen">
+      <section class="card over-card">
+        <p class="over-title">انتهت الجولة!</p>
+        <div class="big-score"><span id="over-score">0</span></div>
+        <p id="over-record" class="over-record"></p>
+        <div id="over-stats" class="stats"></div>
+        <div id="over-unlocks" class="unlocks"></div>
+      </section>
+      <div class="over-actions">
+        <button id="btn-share" class="btn btn-yellow" type="button">📤 شارك النتيجة</button>
+        <button id="btn-again" class="btn btn-coral" type="button">🔁 العب مرة ثانية</button>
+        <button id="btn-home" class="btn btn-ghost" type="button">🏠 الرئيسية</button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="foot">تصميم وتطوير <b>DE 3</b></footer>
+
+  <!-- ألبوم الوجوه -->
+  <div id="modal-dex" class="overlay" role="dialog" aria-modal="true" aria-labelledby="dex-title">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="dex-title" class="card-title">📖 ألبوم الوجوه</h2>
+        <span id="dex-count" class="count"></span>
+      </div>
+      <p class="note">كل وجه ينفتح لما توصل لنقاطه في أفضل نتيجة.</p>
+      <div id="dex-grid" class="dex-grid"></div>
+      <button class="btn btn-ghost full" type="button" data-close="modal-dex">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- كيف تلعب -->
+  <div id="modal-how" class="overlay" role="dialog" aria-modal="true" aria-labelledby="how-title">
+    <div class="panel">
+      <h2 id="how-title" class="card-title">❓ كيف تلعب</h2>
+      <p>في كل جولة يظهر لك مشهد فيه شي غريب أو لا. اختر: <b>غريب</b> إذا لقيت شي مو طبيعي، و<b>عادي</b> إذا كل شي تمام.</p>
+      <p>اضغط مباشرة على الشي الغريب للحصول على مكافأة الدقة. الوقت يخلص؟ تخسر قلب.</p>
+      <p>الإجابات الصحيحة المتتالية ترفع المضاعف حتى x4. عندك أدوات محدودة: تلميح، وإضافة +1.5 ثانية، ودرع يحمي من خطأ واحد.</p>
+      <p>اختصارات الكيبورد: <b>G</b> غريب، <b>N</b> عادي، <b>H</b> تلميح.</p>
+      <button class="btn btn-yellow full" type="button" data-close="modal-how">فهمت، يلا!</button>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <div class="panel">
+      <h2 id="set-title" class="card-title">⚙️ الإعدادات</h2>
+      <p>البريد الإلكتروني للتواصل:</p>
+      <a class="mail" href="mailto:dyfallhalfhmy45@gmail.com" dir="ltr">dyfallhalfhmy45@gmail.com</a>
+      <p class="note">المطور DE 3</p>
+      <button id="btn-reset" class="btn btn-coral full" type="button">🗑️ مسح تقدمي</button>
+      <button class="btn btn-ghost full" type="button" data-close="modal-settings">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- إيقاف مؤقت -->
+  <div id="pause" class="overlay" role="dialog" aria-modal="true">
+    <div class="panel center">
+      <h2 class="card-title">⏸ متوقف</h2>
+      <button id="btn-resume" class="btn btn-coral full" type="button">استئناف</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/* وش صار غريب؟ — مؤثرات صوتية بسيطة عبر Web Audio API. لا توجد موسيقى خلفية. */
+(function () {
+  'use strict';
+
+  const KEY = 'wsg_muted';
+  let ctx = null;
+  let muted = false;
+
+  try {
+    muted = localStorage.getItem(KEY) === '1';
+  } catch (e) {
+    muted = false;
+  }
+
+  function getCtx() {
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+    } catch (e) {
+      ctx = null;
+    }
+    return ctx;
+  }
+
+  function tone(freq, dur, opts) {
+    if (muted) return;
+    const c = getCtx();
+    if (!c) return;
+    const o = Object.assign({ type: 'square', vol: 0.12, delay: 0, slide: 0 }, opts || {});
+    const t = c.currentTime + o.delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = o.type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (o.slide) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + o.slide), t + dur);
+    }
+    gain.gain.setValueAtTime(o.vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  const SOUNDS = {
+    click: () => tone(880, 0.05, { vol: 0.07, slide: -300 }),
+    correct: () => {
+      tone(523, 0.12, { type: 'triangle', vol: 0.18 });
+      tone(659, 0.12, { type: 'triangle', vol: 0.18, delay: 0.09 });
+      tone(988, 0.22, { type: 'triangle', vol: 0.18, delay: 0.18 });
+    },
+    wrong: () => {
+      tone(220, 0.28, { type: 'sawtooth', vol: 0.14, slide: -120 });
+      tone(160, 0.3, { vol: 0.1, delay: 0.05, slide: -60 });
+    },
+    timeout: () => {
+      tone(440, 0.15, { vol: 0.14 });
+      tone(330, 0.15, { vol: 0.14, delay: 0.14 });
+      tone(220, 0.36, { vol: 0.14, delay: 0.28 });
+    },
+    hint: () => {
+      tone(700, 0.1, { type: 'sine', vol: 0.16 });
+      tone(1000, 0.16, { type: 'sine', vol: 0.16, delay: 0.1 });
+    },
+    unlock: () => {
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, { type: 'triangle', vol: 0.16, delay: i * 0.08 }));
+    },
+    freeze: () => tone(1400, 0.22, { type: 'sine', vol: 0.12, slide: -900 }),
+    shield: () => {
+      tone(330, 0.1, { type: 'triangle', vol: 0.15 });
+      tone(495, 0.18, { type: 'triangle', vol: 0.15, delay: 0.08 });
+    },
+    over: () => {
+      [392, 330, 262, 196].forEach((f, i) => tone(f, 0.26, { type: 'triangle', vol: 0.18, delay: i * 0.16 }));
+    }
+  };
+
+  window.Sfx = {
+    play(name) {
+      const fn = SOUNDS[name];
+      if (fn) fn();
+    },
+    unlock() {
+      getCtx();
+    },
+    toggle() {
+      muted = !muted;
+      try {
+        localStorage.setItem(KEY, muted ? '1' : '0');
+      } catch (e) {
+        /* التخزين غير متاح */
+      }
+      return !muted;
+    },
+    isMuted() {
+      return muted;
+    }
+  };
+})();
+</script>
+  <script>
+/* وش صار غريب؟ — بنك المشاهد، المولّد الإجرائي الحتمي، ورسم الوجوه والأشياء بـ SVG */
+(function () {
+  'use strict';
+
+  const PU = '#7B4DFF';
+  const CO = '#FF6B5B';
+  const YE = '#FFD93D';
+  const SK = '#7EC8FF';
+  const MI = '#5EE6B0';
+  const WH = '#FFFFFF';
+  const K = '#111111';
+
+  const BG = [PU, CO, YE, SK, MI];
+  const CLR = [CO, YE, SK, MI, WH, PU];
+  const CAPS = [CO, PU, YE, MI, SK];
+
+  const EXPRESSIONS = [
+    { id: 'normal', name: 'الهادي', icon: '😐', need: 0 },
+    { id: 'smile', name: 'المبتسم', icon: '🙂', need: 150 },
+    { id: 'squint', name: 'المرتاب', icon: '🤨', need: 350 },
+    { id: 'sweat', name: 'المتوتر', icon: '😅', need: 600 },
+    { id: 'sleepy', name: 'المرهق', icon: '😴', need: 900 },
+    { id: 'tongue', name: 'المرح', icon: '😜', need: 1300 },
+    { id: 'wide', name: 'المصدوم', icon: '😱', need: 1800 },
+    { id: 'angry', name: 'الغاضب', icon: '😠', need: 2400 },
+    { id: 'dizzy', name: 'الدايخ', icon: '😵', need: 3200 },
+    { id: 'creepy', name: 'الغريب', icon: '👁️', need: 4200 }
+  ];
+
+  /* ---------- أدوات الرسم ---------- */
+
+  function esc(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function capSVG(c) {
+    return (
+      `<path d="M-52,-44 Q0,-104 52,-44 Z" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>` +
+      `<path d="M-60,-42 Q0,-50 60,-42 L58,-30 Q0,-38 -58,-30 Z" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`
+    );
+  }
+
+  function faceSVG(e, o) {
+    o = o || {};
+    const skin = o.skin || '#FFD7B0';
+    const lx = o.lx || 0;
+    const ly = o.ly || 0;
+    const white = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${K}" stroke-width="3"/>`;
+    const pupil = (cx, cy, r) => `<circle cx="${cx + lx}" cy="${cy + ly}" r="${r}" fill="${K}"/>`;
+    const path = (d, w) =>
+      `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w || 5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const cheeks = () =>
+      `<circle cx="-31" cy="12" r="7" fill="${CO}" opacity=".75"/><circle cx="31" cy="12" r="7" fill="${CO}" opacity=".75"/>`;
+
+    let eyes = '';
+    let brows = '';
+    let mouth = '';
+    let extra = '';
+
+    switch (e) {
+      case 'wide':
+        eyes = white(-20, -6, 19) + white(20, -6, 19) + pupil(-20, -6, 5) + pupil(20, -6, 5);
+        brows = path('M-36,-38 Q-20,-52 -6,-42') + path('M36,-38 Q20,-52 6,-42');
+        mouth = `<ellipse cx="0" cy="30" rx="9" ry="11" fill="${K}"/>`;
+        break;
+      case 'angry':
+        eyes = white(-20, -6, 12) + white(20, -6, 12) + pupil(-20, -6, 5) + pupil(20, -6, 5);
+        brows = path('M-38,-20 L-8,-30', 7) + path('M38,-20 L8,-30', 7);
+        mouth = path('M-14,38 Q0,26 14,38');
+        extra = cheeks() + path('M40,-50 L48,-42 M48,-50 L40,-42', 4);
+        break;
+      case 'smile':
+        eyes = white(-20, -6, 12) + white(20, -6, 12) + pupil(-20, -6, 5) + pupil(20, -6, 5);
+        brows = path('M-34,-30 Q-20,-38 -8,-30', 4) + path('M34,-30 Q20,-38 8,-30', 4);
+        mouth = `<path d="M-18,24 Q0,48 18,24 Z" fill="${K}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`;
+        extra = cheeks();
+        break;
+      case 'squint':
+        eyes =
+          `<ellipse cx="-20" cy="-6" rx="13" ry="7" fill="#fff" stroke="${K}" stroke-width="3"/>` +
+          `<ellipse cx="20" cy="-6" rx="13" ry="7" fill="#fff" stroke="${K}" stroke-width="3"/>` +
+          pupil(-20, -6, 5) +
+          pupil(20, -6, 5);
+        brows = path('M-34,-22 L-8,-20', 4) + path('M8,-34 Q20,-42 34,-34', 4);
+        mouth = path('M-10,32 Q6,38 16,24', 4);
+        break;
+      case 'sweat':
+        eyes = white(-20, -6, 12) + white(20, -6, 12) + pupil(-20, -6, 5) + pupil(20, -6, 5);
+        brows = path('M-34,-22 L-8,-30', 4) + path('M34,-22 L8,-30', 4);
+        mouth = path('M-16,32 q4,-6 8,0 t8,0 t8,0', 4);
+        extra = `<path d="M48,-38 q7,11 0,18 q-7,-7 0,-18Z" fill="${SK}" stroke="${K}" stroke-width="3"/>`;
+        break;
+      case 'tongue':
+        eyes = white(-20, -6, 12) + white(20, -6, 12) + pupil(-20, -6, 5) + pupil(20, -6, 5);
+        brows = path('M-34,-30 Q-20,-38 -8,-30', 4) + path('M34,-30 Q20,-38 8,-30', 4);
+        mouth =
+          path('M-18,24 Q0,40 18,24', 4) +
+          `<path d="M-4,33 Q6,34 6,42 Q6,52 0,50 Q-6,48 -4,38 Z" fill="${CO}" stroke="${K}" stroke-width="3"/>`;
+        break;
+      case 'dizzy':
+        eyes =
+          path('M-28,-16 L-12,4', 4) + path('M-12,-16 L-28,4', 4) +
+          path('M12,-16 L28,4', 4) + path('M28,-16 L12,4', 4);
+        brows = path('M-34,-32 Q-26,-40 -18,-32', 4) + path('M18,-32 Q26,-40 34,-32', 4);
+        mouth = path('M-16,30 q4,-5 8,0 t8,0 t8,0', 4);
+        break;
+      case 'sleepy':
+        eyes = path('M-30,-6 Q-20,2 -10,-6', 4) + path('M10,-6 Q20,2 30,-6', 4);
+        brows = path('M-34,-22 L-8,-20', 4) + path('M34,-22 L8,-20', 4);
+        mouth = `<ellipse cx="0" cy="30" rx="6" ry="5" fill="${K}"/>`;
+        extra =
+          `<text x="40" y="-36" font-size="22" font-weight="900" fill="${K}">Z</text>` +
+          `<text x="56" y="-58" font-size="14" font-weight="900" fill="${K}">Z</text>`;
+        break;
+      case 'creepy':
+        eyes =
+          `<circle cx="-20" cy="-6" r="17" fill="${K}"/><circle cx="20" cy="-6" r="17" fill="${K}"/>` +
+          `<circle cx="-14" cy="-12" r="4" fill="#fff"/><circle cx="26" cy="-12" r="4" fill="#fff"/>`;
+        mouth = path('M-26,20 Q4,52 26,14');
+        break;
+      default:
+        eyes = white(-20, -6, 13) + white(20, -6, 13) + pupil(-20, -6, 6) + pupil(20, -6, 6);
+        brows = path('M-34,-28 L-10,-28', 5) + path('M34,-28 L10,-28', 5);
+        mouth = path('M-12,30 Q0,33 12,30', 4);
+    }
+
+    const cap = o.cap ? capSVG(o.cap) : '';
+    return (
+      `<g>` +
+      `<ellipse cx="0" cy="0" rx="50" ry="56" fill="${skin}" stroke="${K}" stroke-width="5"/>` +
+      cap +
+      eyes +
+      brows +
+      mouth +
+      extra +
+      `</g>`
+    );
+  }
+
+  function starPts(R, r) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? R : r;
+      pts.push((rad * Math.cos(a)).toFixed(1) + ',' + (rad * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function objectSVG(t, o) {
+    const c = o.c || WH;
+    switch (t) {
+      case 'ball':
+        return (
+          `<circle r="46" fill="${c}" stroke="${K}" stroke-width="5"/>` +
+          `<path d="M0,-17 L16,-5 L10,14 L-10,14 L-16,-5 Z" fill="${K}"/>` +
+          `<path d="M0,-17 L0,-44 M16,-5 L42,-14 M10,14 L26,36 M-10,14 L-26,36 M-16,-5 L-42,-14" stroke="${K}" stroke-width="3" fill="none"/>`
+        );
+      case 'car':
+        return (
+          `<rect x="-52" y="-12" width="104" height="34" rx="14" fill="${c}" stroke="${K}" stroke-width="5"/>` +
+          `<path d="M-28,-12 L-16,-36 L18,-36 L30,-12 Z" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>` +
+          `<path d="M-24,-14 L-14,-30 L-3,-30 L-3,-14 Z" fill="${SK}" stroke="${K}" stroke-width="3"/>` +
+          `<path d="M3,-14 L3,-30 L16,-30 L24,-14 Z" fill="${SK}" stroke="${K}" stroke-width="3"/>` +
+          `<circle cx="-30" cy="22" r="13" fill="${K}"/><circle cx="30" cy="22" r="13" fill="${K}"/>`
+        );
+      case 'phone':
+        return (
+          `<rect x="-26" y="-48" width="52" height="96" rx="11" fill="${c}" stroke="${K}" stroke-width="5"/>` +
+          `<rect x="-19" y="-38" width="38" height="70" rx="4" fill="${SK}" stroke="${K}" stroke-width="3"/>` +
+          `<circle cx="0" cy="40" r="4" fill="${K}"/>`
+        );
+      case 'cup':
+        return (
+          `<path d="M-8,-46 q-6,-8 0,-14 M8,-46 q6,-8 0,-14" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>` +
+          `<path d="M28,-20 Q54,-16 28,8" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/>` +
+          `<path d="M-30,-34 L30,-34 L24,28 Q0,38 -24,28 Z" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`
+        );
+      case 'star':
+        return `<polygon points="${starPts(50, 22)}" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`;
+      case 'heart':
+        return `<path d="M0,40 C-62,-4 -36,-52 0,-24 C36,-52 62,-4 0,40 Z" fill="${c}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`;
+      case 'tree':
+        return (
+          `<rect x="-8" y="8" width="16" height="40" fill="#8B5A2B" stroke="${K}" stroke-width="4"/>` +
+          `<circle cx="0" cy="-12" r="36" fill="${c}" stroke="${K}" stroke-width="5"/>`
+        );
+      case 'cloud':
+        return (
+          `<g fill="${c}" stroke="${K}" stroke-width="5">` +
+          `<circle cx="-18" cy="0" r="20"/><circle cx="10" cy="-8" r="26"/><circle cx="34" cy="6" r="16"/>` +
+          `<rect x="-38" y="0" width="72" height="18" rx="9" stroke="none"/>` +
+          `</g>`
+        );
+      case 'bag':
+        return (
+          `<path d="M-18,-18 Q-18,-44 0,-44 Q18,-44 18,-18" fill="none" stroke="${K}" stroke-width="5"/>` +
+          `<rect x="-34" y="-18" width="68" height="58" rx="8" fill="${c}" stroke="${K}" stroke-width="5"/>`
+        );
+      default:
+        return `<circle r="30" fill="${c}" stroke="${K}" stroke-width="5"/>`;
+    }
+  }
+
+  /* يرسم عنصراً واحداً بموقعه ودورانه وحجمه */
+  function itemSVG(it) {
+    const s = it.s || 1;
+    const r = it.r || 0;
+    const body = it.t === 'face' ? faceSVG(it.e || 'normal', it) : objectSVG(it.t, it);
+    return `<g transform="translate(${it.x} ${it.y}) rotate(${r}) scale(${s})">${body}</g>`;
+  }
+
+  /* منطقة الضغط للعنصر الغريب (بإحداثيات الـ viewBox) */
+  function hitbox(scene) {
+    const it = scene.items.find((i) => i.odd);
+    if (!it) return null;
+    const s = it.s || 1;
+    const side = 64 * s;
+    const top = (it.t === 'face' ? 104 : 64) * s;
+    const bottom = (it.t === 'face' ? 66 : 64) * s;
+    return { x: it.x - side, y: it.y - top, w: side * 2, h: top + bottom };
+  }
+
+  function renderScene(scene, opt) {
+    opt = opt || {};
+    const items = scene.items.map(itemSVG).join('');
+    const box = hitbox(scene);
+    let extra = '';
+    if (box && opt.reveal === 'ok') {
+      extra = `<rect class="box-ok" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="16"/>`;
+    } else if (box && opt.reveal === 'miss') {
+      extra = `<rect class="box-miss" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="16"/>`;
+    } else if (box && opt.hint) {
+      extra = `<rect class="hint-box" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="16"/>`;
+    }
+    return (
+      `<svg viewBox="0 0 400 300" role="img" aria-label="${esc(scene.q)}">` +
+      `<defs><pattern id="wsgDots" width="22" height="22" patternUnits="userSpaceOnUse">` +
+      `<circle cx="4" cy="4" r="2.2" fill="${K}" fill-opacity=".16"/></pattern></defs>` +
+      `<rect width="400" height="300" fill="${scene.bg}"/>` +
+      `<rect width="400" height="300" fill="url(#wsgDots)"/>` +
+      `<rect y="232" width="400" height="68" fill="${K}" fill-opacity=".2"/>` +
+      items +
+      extra +
+      `</svg>`
+    );
+  }
+
+  /* ---------- بذور وأرقام عشوائية حتمية ---------- */
+
+  function hash(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function rng(seed) {
+    let a = typeof seed === 'number' ? seed >>> 0 : hash(String(seed));
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function pick(r, arr) {
+    return arr[Math.floor(r() * arr.length)];
+  }
+
+  function shuffle(arr, r) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function dayKey(d) {
+    return (d || new Date()).toISOString().slice(0, 10);
+  }
+
+  /* يتغير كل 6 ساعات (بالتوقيت العالمي) وعند تغيّر اليوم */
+  function blockSeed(d) {
+    const dt = d || new Date();
+    return dayKey(dt) + '|b' + Math.floor(dt.getUTCHours() / 6);
+  }
+
+  /* ---------- بنك المشاهد الأساسي (48 مشهداً) ---------- */
+
+  const F = (x, y, e, o) => Object.assign({ t: 'face', x, y, e: e || 'normal' }, o || {});
+  const O = (t, x, y, o) => Object.assign({ t, x, y }, o || {});
+  const SC = (id, cat, q, strange, bg, items) => ({ id, cat, q, strange, bg, items });
+
+  const BANK = [
+    SC('b01', 'كرة قدم', 'الكورة اللي مو مثل الباقي؟ وين هي؟', true, MI, [O('ball', 90, 160), O('ball', 200, 160, { c: CO, odd: true }), O('ball', 310, 160)]),
+    SC('b02', 'كرة قدم', 'ثلاثة لاعبين بنفس الشكل.. طبيعي؟', false, PU, [F(90, 150, 'smile', { cap: CO }), F(200, 150, 'smile', { cap: CO }), F(310, 150, 'smile', { cap: CO })]),
+    SC('b03', 'كرة قدم', 'الكل متوتر إلا واحد.. مين؟', true, CO, [F(90, 150, 'sweat'), F(200, 150, 'smile', { odd: true }), F(310, 150, 'sweat')]),
+    SC('b04', 'كرة قدم', 'الحكم غاضب والباقي هادئين.. عادي؟', false, YE, [F(90, 150, 'normal'), F(200, 150, 'angry'), F(310, 150, 'normal')]),
+    SC('b05', 'كرة قدم', 'شي بدل الكورة؟ وين؟', true, MI, [O('ball', 90, 160), O('star', 200, 160, { c: YE, odd: true }), O('ball', 310, 160)]),
+    SC('b06', 'كرة قدم', 'كورة مايلة شوي.. مشكلة؟', false, SK, [O('ball', 90, 160, { r: 12 }), O('ball', 200, 160), O('ball', 310, 160)]),
+    SC('b07', 'كرة قدم', 'الفريق كله بقبعات.. مين مختلف؟', true, PU, [F(90, 150, 'normal', { cap: SK }), F(200, 150, 'normal', { cap: CO, odd: true }), F(310, 150, 'normal', { cap: SK })]),
+    SC('b08', 'كرة قدم', 'المدرب يتكلم.. وش الغريب؟', true, YE, [F(90, 150, 'normal'), F(200, 150, 'wide', { odd: true }), F(310, 150, 'normal')]),
+
+    SC('b09', 'شارع', 'سيارات واقفة.. وش ما يتناسب؟', true, SK, [O('car', 90, 160, { c: YE }), O('car', 200, 160, { c: CO, r: 180, odd: true }), O('car', 310, 160, { c: MI })]),
+    SC('b10', 'شارع', 'ثلاث سيارات بنفس اللون.. طبيعي؟', false, MI, [O('car', 90, 160, { c: YE }), O('car', 200, 160, { c: YE }), O('car', 310, 160, { c: YE })]),
+    SC('b11', 'شارع', 'جوالات على الطاولة.. وش صار لواحد؟', true, PU, [O('phone', 90, 160, { c: WH }), O('phone', 200, 160, { c: WH, s: 1.45, odd: true }), O('phone', 310, 160, { c: WH })]),
+    SC('b12', 'شارع', 'كاسات القهوة بالمقهى.. وش المختلف؟', true, YE, [O('cup', 90, 166, { c: CO }), O('cup', 200, 166, { c: CO, s: 1.9, odd: true }), O('cup', 310, 166, { c: CO })]),
+    SC('b13', 'شارع', 'جوالات بألوان مختلفة.. طبيعي؟', false, CO, [O('phone', 90, 160, { c: SK }), O('phone', 200, 160, { c: MI }), O('phone', 310, 160, { c: YE })]),
+    SC('b14', 'شارع', 'شي ما يكمل الشارع؟', true, MI, [O('car', 90, 160, { c: CO }), O('tree', 200, 160, { c: MI, odd: true }), O('car', 310, 160, { c: SK })]),
+    SC('b15', 'شارع', 'ثلاثة واقفين بالموقف.. مين الغريب؟', true, PU, [F(90, 150, 'sleepy'), F(200, 150, 'creepy', { odd: true }), F(310, 150, 'sleepy')]),
+    SC('b16', 'شارع', 'كاسات بألوان متنوعة.. ليش لا؟', false, YE, [O('cup', 90, 166, { c: SK }), O('cup', 200, 166, { c: MI }), O('cup', 310, 166, { c: CO })]),
+
+    SC('b17', 'إنترنت', 'قلوب المتابعين.. وش الغريب؟', true, CO, [O('heart', 90, 160, { c: YE }), O('star', 200, 160, { c: WH, odd: true }), O('heart', 310, 160, { c: YE })]),
+    SC('b18', 'إنترنت', 'قلوب كثيرة بنفس اللون.. طبيعي؟', false, PU, [O('heart', 90, 160, { c: CO }), O('heart', 200, 160, { c: CO }), O('heart', 310, 160, { c: CO })]),
+    SC('b19', 'إنترنت', 'ثلاثة يحاولون يلفتون الانتباه.. مين؟', true, SK, [F(90, 150, 'squint'), F(200, 150, 'tongue', { odd: true }), F(310, 150, 'squint')]),
+    SC('b20', 'إنترنت', 'أربع شاشات بألوان مختلفة.. فيها خلل؟', false, MI, [O('phone', 60, 160, { c: WH }), O('phone', 150, 160, { c: SK }), O('phone', 250, 160, { c: YE }), O('phone', 340, 160, { c: CO })]),
+    SC('b21', 'إنترنت', 'غيوم وقلب.. وش ما يكمل؟', true, SK, [O('cloud', 90, 150, { c: WH }), O('heart', 200, 150, { c: CO, odd: true }), O('cloud', 310, 150, { c: WH })]),
+    SC('b22', 'إنترنت', 'شنطة صغيرة وسط الكبار؟', true, YE, [O('bag', 90, 160, { c: CO }), O('bag', 200, 160, { c: CO, s: 0.55, odd: true }), O('bag', 310, 160, { c: CO })]),
+    SC('b23', 'إنترنت', 'الكل دايخ.. إلا واحد؟', true, CO, [F(90, 150, 'dizzy'), F(200, 150, 'smile', { odd: true }), F(310, 150, 'dizzy')]),
+    SC('b24', 'إنترنت', 'أربعة متابعين.. واحد نايم؟', false, PU, [F(60, 150, 'normal'), F(150, 150, 'sleepy'), F(250, 150, 'normal'), F(340, 150, 'normal')]),
+
+    SC('b25', 'يوميات', 'الصباح.. كلنا نعسانين؟', false, YE, [F(90, 150, 'sleepy'), F(200, 150, 'sleepy'), F(310, 150, 'sleepy')]),
+    SC('b26', 'يوميات', 'أصدقاء يتصورون.. طبيعي؟', false, PU, [F(90, 150, 'smile', { cap: CO }), F(200, 150, 'tongue', { cap: CO }), F(310, 150, 'smile', { cap: CO })]),
+    SC('b27', 'يوميات', 'شجر الحديقة.. مين مو متناسق؟', true, SK, [O('tree', 90, 160, { c: MI }), O('tree', 200, 160, { c: MI, s: 0.6, odd: true }), O('tree', 310, 160, { c: MI })]),
+    SC('b28', 'يوميات', 'قلوب بأحجام مختلفة.. طبيعي؟', false, CO, [O('heart', 90, 160, { c: YE, s: 0.8 }), O('heart', 200, 160, { c: YE }), O('heart', 310, 160, { c: YE, s: 1.2 })]),
+    SC('b29', 'يوميات', 'شنطة كبيرة.. مشكلة؟', true, PU, [O('bag', 90, 160, { c: YE }), O('bag', 200, 160, { c: YE, s: 1.5, odd: true }), O('bag', 310, 160, { c: YE })]),
+    SC('b30', 'يوميات', 'ثلاثة يبتسمون.. وواحد؟', true, CO, [F(90, 150, 'smile'), F(200, 150, 'angry', { odd: true }), F(310, 150, 'smile')]),
+    SC('b31', 'يوميات', 'سحاب في السماء.. طبيعي؟', false, SK, [O('cloud', 90, 150, { c: WH }), O('cloud', 200, 150, { c: WH }), O('cloud', 310, 150, { c: WH })]),
+    SC('b32', 'يوميات', 'شي بين الكاسات؟', true, YE, [O('cup', 90, 166, { c: MI }), O('phone', 200, 160, { c: CO, odd: true }), O('cup', 310, 166, { c: MI })]),
+    SC('b33', 'يوميات', 'سيارات تنتظر الإشارة.. طبيعي؟', false, MI, [O('car', 90, 160, { c: CO }), O('car', 200, 160, { c: SK }), O('car', 310, 160, { c: YE })]),
+    SC('b34', 'يوميات', 'الفريق بقبعات مختلفة.. عادي؟', false, PU, [F(90, 150, 'normal', { cap: YE }), F(200, 150, 'normal', { cap: CO }), F(310, 150, 'normal', { cap: SK })]),
+    SC('b35', 'يوميات', 'الفريق.. واحد بدون قبعة؟', true, SK, [F(90, 150, 'normal', { cap: CO }), F(200, 150, 'normal', { odd: true }), F(310, 150, 'normal', { cap: CO })]),
+    SC('b36', 'يوميات', 'أشجار بأحجام مختلفة.. طبيعي؟', false, MI, [O('tree', 90, 160, { c: CO, s: 0.8 }), O('tree', 200, 160, { c: CO }), O('tree', 310, 160, { c: CO, s: 1.15 })]),
+    SC('b37', 'يوميات', 'كوب مقلوب.. وش صار؟', true, CO, [O('cup', 90, 166, { c: SK }), O('cup', 200, 166, { c: SK, r: 180, odd: true }), O('cup', 310, 166, { c: SK })]),
+    SC('b38', 'يوميات', 'وجوه مبتسمة.. وفيه وجه ما يشبهها؟', true, YE, [F(90, 150, 'smile'), F(200, 150, 'wide', { odd: true }), F(310, 150, 'smile')]),
+
+    SC('b39', 'خداع', 'ألوان بشرة مختلفة.. طبيعي؟', false, PU, [F(90, 150, 'normal', { skin: '#C68642' }), F(200, 150, 'normal'), F(310, 150, 'normal', { skin: '#8D5524' })]),
+    SC('b40', 'خداع', 'كرات بأحجام مختلفة.. عادي؟', false, SK, [O('ball', 90, 160, { s: 0.8 }), O('ball', 200, 160), O('ball', 310, 160, { s: 1.2 })]),
+    SC('b41', 'خداع', 'الكل مصدوم.. ليش؟', false, CO, [F(90, 150, 'wide'), F(200, 150, 'wide'), F(310, 150, 'wide')]),
+    SC('b42', 'خداع', 'سيارتين وثالثة.. كل شي تمام؟', false, YE, [O('car', 90, 160, { c: CO }), O('car', 200, 160, { c: SK, s: 0.9 }), O('car', 310, 160, { c: MI, s: 1.1 })]),
+    SC('b43', 'خداع', 'أشكال مختلفة.. كلها طبيعية؟', false, MI, [O('cloud', 90, 150, { c: WH }), O('star', 200, 150, { c: YE }), O('heart', 310, 150, { c: CO })]),
+    SC('b44', 'خداع', 'جوالات بأحجام مختلفة.. طبيعي؟', false, PU, [O('phone', 90, 160, { c: SK, s: 0.85 }), O('phone', 200, 160, { c: SK }), O('phone', 310, 160, { c: SK, s: 1.12 })]),
+    SC('b45', 'خداع', 'ثلاثة يبتسمون بطرق مختلفة.. عادي؟', false, SK, [F(90, 150, 'smile'), F(200, 150, 'tongue'), F(310, 150, 'squint')]),
+    SC('b46', 'خداع', 'أربعة أكواب مختلفة.. هل فيه خلل؟', false, CO, [O('cup', 60, 166, { c: SK }), O('cup', 150, 166, { c: MI }), O('cup', 250, 166, { c: YE }), O('cup', 340, 166, { c: WH })]),
+    SC('b47', 'خداع', 'أربعة وجوه.. قبعات بألوان مختلفة شوي؟', false, PU, [F(60, 150, 'normal', { cap: CO }), F(150, 150, 'normal', { cap: CO }), F(250, 150, 'normal', { cap: SK }), F(340, 150, 'normal', { cap: CO })]),
+    SC('b48', 'خداع', 'ثلاث كرات بألوان مختلفة.. طبيعي؟', false, YE, [O('ball', 90, 160, { c: WH }), O('ball', 200, 160, { c: YE }), O('ball', 310, 160, { c: CO })])
+  ];
+
+  /* ---------- المولّد الإجرائي: 120 مشهداً لكل بذرة ---------- */
+
+  const GEN_Q = [
+    'شوف جيداً.. فيه شي غريب؟',
+    'وش اللي مختلف هنا؟',
+    'هل المشهد طبيعي؟',
+    'لقّ الغريب بين هؤلاء',
+    'شي ما يستاهل مكانه.. وين هو؟',
+    'تركيز! فيه خلل في المشهد؟'
+  ];
+  const GEN_CAT = ['شارع', 'إنترنت', 'يوميات', 'ملعب', 'مواقف'];
+  const GEN_KINDS = ['face', 'face', 'ball', 'car', 'phone', 'cup', 'star', 'heart', 'tree', 'cloud', 'bag'];
+  const GEN_EXPR = ['normal', 'smile', 'squint', 'sweat', 'sleepy', 'tongue'];
+  const GEN_ODD_EXPR = ['wide', 'angry', 'dizzy', 'creepy', 'sweat', 'tongue'];
+
+  function generateOne(r, i, seedId) {
+    const cat = pick(r, GEN_CAT);
+    const q = pick(r, GEN_Q);
+    const n = r() < 0.5 ? 3 : 4;
+    const strange = r() < 0.5;
+    const kind = pick(r, GEN_KINDS);
+    const isFace = kind === 'face';
+    const bg = pick(r, BG);
+    const e0 = pick(r, GEN_EXPR);
+    const cap0 = isFace && r() < 0.35 ? pick(r, CAPS) : null;
+    const c0 = pick(r, CLR);
+    const oddAt = Math.floor(r() * n);
+    const subtle = r() < 0.4;
+    const items = [];
+
+    for (let j = 0; j < n; j++) {
+      const x = Math.round((400 * (j + 1)) / (n + 1));
+      const it = isFace
+        ? { t: 'face', x, y: 150, e: e0 }
+        : { t: kind, x, y: 160, c: c0 };
+      if (cap0) it.cap = cap0;
+
+      if (strange && j === oddAt) {
+        it.odd = true;
+        if (isFace) {
+          if (subtle) {
+            it.s = 1.2;
+          } else {
+            it.e = pick(r, GEN_ODD_EXPR.filter((ex) => ex !== e0));
+          }
+        } else if (subtle) {
+          it.s = 1.2;
+        } else if (r() < 0.5) {
+          it.c = pick(r, CLR.filter((cc) => cc !== c0 && cc !== bg));
+        } else {
+          it.s = r() < 0.5 ? 1.7 : 0.55;
+        }
+      }
+      items.push(it);
+    }
+
+    return { id: 'g' + seedId + '-' + i, cat, q, strange, bg, items, gen: true };
+  }
+
+  function generate(seed, count) {
+    const r = rng(seed);
+    const seedId = hash(seed).toString(36);
+    const total = count || 120;
+    const out = [];
+    for (let i = 0; i < total; i++) out.push(generateOne(r, i, seedId));
+    return out;
+  }
+
+  function pool(d) {
+    return BANK.concat(generate(blockSeed(d), 120));
+  }
+
+  function dailyPool(d) {
+    return BANK.concat(generate('daily|' + dayKey(d), 120));
+  }
+
+  const api = {
+    BANK,
+    EXPRESSIONS,
+    faceSVG,
+    itemSVG,
+    renderScene,
+    hitbox,
+    generate,
+    pool,
+    dailyPool,
+    dayKey,
+    blockSeed,
+    rng,
+    hash,
+    shuffle
+  };
+
+  if (typeof window !== 'undefined') window.Scenes = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+</script>
+  <script>
+/* وش صار غريب؟ — منطق اللعبة والواجهة */
+(function () {
+  'use strict';
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : JSON.parse(v);
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        /* التخزين غير متاح */
+      }
+    }
+  };
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  const MODE_LABEL = { march: 'المسيرة', endless: 'اللانهائي', daily: 'التحدي اليومي' };
+
+  const COUNTRIES = [
+    ['SA', 'السعودية'], ['AE', 'الإمارات'], ['EG', 'مصر'], ['JO', 'الأردن'], ['KW', 'الكويت'],
+    ['QA', 'قطر'], ['BH', 'البحرين'], ['OM', 'عُمان'], ['YE', 'اليمن'], ['IQ', 'العراق'],
+    ['SY', 'سوريا'], ['LB', 'لبنان'], ['PS', 'فلسطين'], ['MA', 'المغرب'], ['DZ', 'الجزائر'],
+    ['TN', 'تونس'], ['LY', 'ليبيا'], ['SD', 'السودان'], ['SO', 'الصومال'], ['MR', 'موريتانيا'],
+    ['TR', 'تركيا'], ['IR', 'إيران'], ['PK', 'باكستان'], ['ID', 'إندونيسيا'], ['MY', 'ماليزيا'],
+    ['IN', 'الهند'], ['BD', 'بنغلاديش'], ['PH', 'الفلبين'], ['VN', 'فيتنام'], ['TH', 'تايلاند'],
+    ['US', 'الولايات المتحدة'], ['CA', 'كندا'], ['MX', 'المكسيك'], ['BR', 'البرازيل'], ['AR', 'الأرجنتين'],
+    ['GB', 'بريطانيا'], ['FR', 'فرنسا'], ['DE', 'ألمانيا'], ['ES', 'إسبانيا'], ['IT', 'إيطاليا'],
+    ['NL', 'هولندا'], ['SE', 'السويد'], ['PL', 'بولندا'], ['UA', 'أوكرانيا'], ['RU', 'روسيا'],
+    ['CN', 'الصين'], ['JP', 'اليابان'], ['KR', 'كوريا الجنوبية'], ['AU', 'أستراليا'], ['NZ', 'نيوزيلندا'],
+    ['NG', 'نيجيريا'], ['ZA', 'جنوب أفريقيا'], ['KE', 'كينيا']
+  ];
+
+  const NAME_ADJ = ['المتحير', 'الشجاع', 'الفضولي', 'المصدوم', 'الغامض', 'الهادي', 'المرح', 'الذكي', 'الدايخ', 'المجنون', 'السريع', 'الواثق'];
+  const NAME_NOUN = ['نمر', 'صقر', 'قطة', 'ذيب', 'فهد', 'دب', 'بومة', 'نجم', 'غيمة', 'ليمون', 'رعد', 'هدهد'];
+
+  const S = {
+    mode: 'march',
+    player: { name: 'لاعب', country: '' },
+    score: 0,
+    lastScore: 0,
+    lives: 3,
+    combo: 0,
+    bestCombo: 0,
+    correct: 0,
+    level: 1,
+    timeLeft: 5,
+    timeMax: 5,
+    scene: null,
+    reveal: null,
+    hintOn: false,
+    locked: true,
+    running: false,
+    paused: false,
+    last: 0,
+    raf: 0,
+    nextTimer: 0,
+    tools: { hint: 3, freeze: 2, shield: 2 },
+    shieldOn: false,
+    pool: [],
+    recent: [],
+    dailyOrder: [],
+    dailyIdx: 0
+  };
+
+  /* ---------- مساعدات عامة ---------- */
+
+  function flagOf(code) {
+    if (!code) return '🌍';
+    return code.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+  }
+
+  function fmt(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+
+  function multOf(c) {
+    if (c >= 10) return 4;
+    if (c >= 6) return 3;
+    if (c >= 3) return 2;
+    return 1;
+  }
+
+  function timeFor() {
+    if (S.mode === 'endless') return Math.max(2.4, 4 - Math.floor(S.correct / 8) * 0.15);
+    return Math.max(1.6, 5 - (S.level - 1) * 0.3);
+  }
+
+  function inBox(p, b) {
+    return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  }
+
+  function svgPoint(svg, clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const p = pt.matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  function schedule(fn, ms) {
+    clearTimeout(S.nextTimer);
+    S.nextTimer = setTimeout(fn, ms);
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const node = $('#toast');
+    node.textContent = msg;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2200);
+  }
+
+  function popText(text, cls) {
+    const node = el('div', 'pop ' + (cls || ''), text);
+    $('#pops').appendChild(node);
+    setTimeout(() => node.remove(), 950);
+  }
+
+  function flash(kind) {
+    const node = $('#flash');
+    node.className = 'flash show ' + kind;
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => {
+      node.className = 'flash';
+    }, 380);
+  }
+
+  function showScreen(id) {
+    $$('.screen').forEach((node) => node.classList.toggle('active', node.id === 'screen-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openModal(id) {
+    $('#' + id).classList.add('show');
+  }
+
+  function closeModal(id) {
+    $('#' + id).classList.remove('show');
+  }
+
+  function refreshSoundBtn() {
+    $('#btn-sound').textContent = Sfx.isMuted() ? '🔇' : '🔊';
+  }
+
+  /* ---------- اللاعب ---------- */
+
+  function randomName() {
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    return pick(NAME_ADJ) + ' ' + pick(NAME_NOUN) + ' ' + (10 + Math.floor(Math.random() * 90));
+  }
+
+  function readPlayer() {
+    const name = $('#player-name').value.trim().slice(0, 16) || randomName();
+    const country = $('#player-country').value;
+    $('#player-name').value = name;
+    const player = { name, country };
+    store.set('wsg_player', player);
+    return player;
+  }
+
+  function populateCountries() {
+    const sel = $('#player-country');
+    sel.innerHTML = '';
+    sel.appendChild(new Option('🌍 بدون دولة', ''));
+    COUNTRIES.slice()
+      .sort((a, b) => a[1].localeCompare(b[1], 'ar'))
+      .forEach(([code, name]) => sel.appendChild(new Option(flagOf(code) + ' ' + name, code)));
+  }
+
+  /* ---------- الرئيسية ---------- */
+
+  function renderBoard() {
+    const list = store.get('wsg_board', []);
+    const ol = $('#board');
+    ol.innerHTML = '';
+    if (!list.length) {
+      ol.appendChild(el('li', 'empty', 'ما فيه نتائج بعد. ابدأ أول جولة!'));
+      return;
+    }
+    list.slice(0, 10).forEach((entry, i) => {
+      const li = el('li', 'row-item');
+      const rank = el('span', 'rank', ['🥇', '🥈', '🥉'][i] || String(i + 1));
+      const flag = el('span', 'flag', flagOf(entry.country));
+      const wrap = el('div', 'bwrap');
+      wrap.append(el('span', 'bname', entry.name), el('span', 'bmeta', MODE_LABEL[entry.mode] || entry.mode));
+      const pts = el('span', 'pts', fmt(entry.score));
+      li.append(rank, flag, wrap, pts);
+      ol.appendChild(li);
+    });
+  }
+
+  function renderHome() {
+    const best = store.get('wsg_best', 0);
+    $('#best-line').textContent = 'أفضل نتيجة لك: ' + fmt(best);
+    const daily = store.get('wsg_daily', null);
+    const doneToday = !!(daily && daily.date === Scenes.dayKey());
+    $('#btn-daily').disabled = doneToday;
+    $('#daily-sub').textContent = doneToday ? 'أنجزته اليوم بنتيجة ' + fmt(daily.score) : 'محاولة واحدة في اليوم';
+    renderBoard();
+  }
+
+  function renderDex() {
+    const best = store.get('wsg_best', 0);
+    const grid = $('#dex-grid');
+    grid.innerHTML = '';
+    let open = 0;
+    Scenes.EXPRESSIONS.forEach((ex) => {
+      const unlocked = best >= ex.need;
+      if (unlocked) open++;
+      const card = el('div', 'dex-card' + (unlocked ? '' : ' locked'));
+      card.innerHTML =
+        '<svg viewBox="-70 -110 140 190" aria-hidden="true">' + Scenes.faceSVG(ex.id) + '</svg>';
+      card.appendChild(el('b', null, unlocked ? ex.name : '🔒'));
+      card.appendChild(el('small', null, unlocked ? 'مفتوح' : 'عند ' + fmt(ex.need) + ' نقطة'));
+      grid.appendChild(card);
+    });
+    $('#dex-count').textContent = open + ' / ' + Scenes.EXPRESSIONS.length;
+  }
+
+  function addToBoard(entry) {
+    if (!entry.score) return;
+    const list = store.get('wsg_board', []);
+    list.push(entry);
+    list.sort((a, b) => b.score - a.score);
+    store.set('wsg_board', list.slice(0, 20));
+  }
+
+  /* ---------- بناء البركة وسحب المشاهد ---------- */
+
+  function buildPool() {
+    const now = new Date();
+    if (S.mode === 'daily') {
+      const day = Scenes.dayKey(now);
+      S.pool = Scenes.dailyPool(now);
+      S.dailyOrder = Scenes.shuffle(S.pool, Scenes.rng('daily-order|' + day));
+      S.dailyIdx = 0;
+    } else {
+      S.pool = Scenes.pool(now);
+    }
+  }
+
+  function nextScene() {
+    if (S.mode === 'daily') {
+      const sc = S.dailyOrder[S.dailyIdx % S.dailyOrder.length];
+      S.dailyIdx++;
+      return sc;
+    }
+    const keep = Math.min(30, Math.floor(S.pool.length / 3));
+    let chosen = null;
+    for (let tries = 0; tries < 300; tries++) {
+      chosen = S.pool[Math.floor(Math.random() * S.pool.length)];
+      if (!S.recent.includes(chosen.id)) break;
+    }
+    S.recent.push(chosen.id);
+    while (S.recent.length > keep) S.recent.shift();
+    return chosen;
+  }
+
+  /* ---------- دورة السؤال ---------- */
+
+  function drawStage() {
+    $('#stage').innerHTML = Scenes.renderScene(S.scene, { hint: S.hintOn, reveal: S.reveal });
+  }
+
+  function setAnswerButtons(disabled) {
+    $('#btn-strange').disabled = disabled;
+    $('#btn-normal').disabled = disabled;
+  }
+
+  function refreshTools() {
+    $('#tool-hint b').textContent = S.tools.hint;
+    $('#tool-freeze b').textContent = S.tools.freeze;
+    $('#tool-shield b').textContent = S.tools.shield;
+    $('#tool-hint').disabled = S.tools.hint <= 0 || S.hintOn || S.locked;
+    $('#tool-freeze').disabled = S.tools.freeze <= 0 || S.locked;
+    $('#tool-shield').disabled = S.tools.shield <= 0 || S.shieldOn;
+    $('#tool-shield').classList.toggle('active', S.shieldOn);
+  }
+
+  function updateHud() {
+    $('#hud-score').textContent = fmt(S.score);
+    $('#hud-mult').textContent = 'x' + multOf(S.combo);
+    $('#hud-combo').textContent = 'سلسلة ' + S.combo;
+    $('#hud-level').textContent = S.mode === 'endless' ? 'صحيحة: ' + S.correct : 'المستوى ' + S.level;
+    $('#hearts').textContent = '♥'.repeat(Math.max(0, S.lives)) + '♡'.repeat(Math.max(0, 3 - S.lives));
+    refreshTools();
+  }
+
+  function nextQuestion() {
+    S.scene = nextScene();
+    S.reveal = null;
+    S.hintOn = false;
+    S.locked = false;
+    S.timeMax = timeFor();
+    S.timeLeft = S.timeMax;
+    $('#question').textContent = S.scene.q;
+    $('#hint-msg').textContent = '';
+    drawStage();
+    setAnswerButtons(false);
+    updateHud();
+  }
+
+  function answer(kind, pt) {
+    if (!S.running || S.paused || S.locked) return;
+    const sc = S.scene;
+    const box = Scenes.hitbox(sc);
+    let ok = false;
+    let precise = false;
+    if (kind === 'strange') {
+      ok = sc.strange;
+    } else if (kind === 'normal') {
+      ok = !sc.strange;
+    } else if (kind === 'tap') {
+      ok = !!(sc.strange && box && pt && inBox(pt, box));
+      precise = ok;
+    }
+    S.locked = true;
+    setAnswerButtons(true);
+    refreshTools();
+    if (ok) onCorrect(precise);
+    else onWrong(kind);
+  }
+
+  function onCorrect(precise) {
+    const oldLevel = S.level;
+    S.correct++;
+    S.combo++;
+    S.bestCombo = Math.max(S.bestCombo, S.combo);
+    const m = multOf(S.combo);
+    const timeBonus = Math.round(Math.max(0, S.timeLeft) * 20);
+    const pts = (100 + timeBonus + (precise ? 60 : 0)) * m;
+    S.score += pts;
+    S.level = 1 + Math.floor(S.correct / 5);
+    S.reveal = S.scene.strange ? 'ok' : null;
+    drawStage();
+    Sfx.play('correct');
+    flash('good');
+    popText('+' + fmt(pts) + (precise ? ' 🎯' : ''), 'good');
+    if (S.level > oldLevel && S.mode !== 'endless') {
+      toast('المستوى ' + S.level + ' ⚡ الوقت صار أقصر');
+    }
+    updateHud();
+    schedule(nextQuestion, 900);
+  }
+
+  function onWrong(kind) {
+    S.reveal = S.scene.strange ? 'miss' : null;
+    drawStage();
+    const stage = $('#stage');
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+    flash('bad');
+
+    if (S.shieldOn) {
+      S.shieldOn = false;
+      Sfx.play('shield');
+      popText('🛡️ الدرع حماك', 'info');
+    } else {
+      S.lives--;
+      S.combo = 0;
+      if (kind === 'timeout') {
+        Sfx.play('timeout');
+        popText('⏰ الوقت خلص', 'bad');
+      } else {
+        Sfx.play('wrong');
+        popText('✖', 'bad');
+      }
+    }
+    updateHud();
+    if (S.lives <= 0) schedule(endRun, 1100);
+    else schedule(nextQuestion, 1100);
+  }
+
+  function tick(ts) {
+    if (!S.running) return;
+    const dt = Math.min(0.1, Math.max(0, (ts - S.last) / 1000));
+    S.last = ts;
+    if (!S.paused && !S.locked) {
+      S.timeLeft -= dt;
+      if (S.timeLeft <= 0) {
+        S.timeLeft = 0;
+        answer('timeout');
+      }
+      const pct = Math.max(0, Math.min(100, (S.timeLeft / S.timeMax) * 100));
+      const fill = $('#timer-fill');
+      fill.style.width = pct.toFixed(2) + '%';
+      fill.classList.toggle('low', S.timeLeft < 1.5);
+      $('#timer-sec').textContent = S.timeLeft.toFixed(1);
+    }
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- الأدوات ---------- */
+
+  function useTool(name) {
+    if (!S.running || S.paused || S.locked) return;
+    if (name === 'hint') {
+      if (S.hintOn || S.tools.hint <= 0) return;
+      S.tools.hint--;
+      S.hintOn = true;
+      drawStage();
+      $('#hint-msg').textContent = S.scene.strange ? 'شوف داخل المربع الأصفر 👀' : 'المشهد طبيعي تماماً ✅';
+      Sfx.play('hint');
+    } else if (name === 'freeze') {
+      if (S.tools.freeze <= 0) return;
+      S.tools.freeze--;
+      S.timeLeft += 1.5;
+      S.timeMax = Math.max(S.timeMax, S.timeLeft);
+      Sfx.play('freeze');
+      popText('+1.5 ث', 'info');
+    } else if (name === 'shield') {
+      if (S.shieldOn || S.tools.shield <= 0) return;
+      S.tools.shield--;
+      S.shieldOn = true;
+      Sfx.play('shield');
+      toast('🛡️ الدرع جاهز لخطأ واحد');
+    }
+    updateHud();
+  }
+
+  /* ---------- التشغيل والإيقاف ---------- */
+
+  function setPaused(v) {
+    S.paused = v;
+    $('#pause').classList.toggle('show', v);
+    if (!v) S.last = performance.now();
+  }
+
+  function startGame(mode) {
+    if (mode === 'daily') {
+      const daily = store.get('wsg_daily', null);
+      if (daily && daily.date === Scenes.dayKey()) {
+        toast('لعبت تحدي اليوم.. ارجع بعد منتصف الليل بالتوقيت العالمي 🌙');
+        return;
+      }
+    }
+    S.player = readPlayer();
+    Object.assign(S, {
+      mode,
+      score: 0,
+      lives: 3,
+      combo: 0,
+      bestCombo: 0,
+      correct: 0,
+      level: 1,
+      tools: { hint: 3, freeze: 2, shield: 2 },
+      shieldOn: false,
+      recent: [],
+      running: true,
+      paused: false,
+      locked: false,
+      reveal: null,
+      hintOn: false,
+      lastScore: 0
+    });
+    buildPool();
+    showScreen('game');
+    setPaused(false);
+    nextQuestion();
+    cancelAnimationFrame(S.raf);
+    S.last = performance.now();
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  function endRun() {
+    if (!S.running) return;
+    S.running = false;
+    S.locked = true;
+    cancelAnimationFrame(S.raf);
+    clearTimeout(S.nextTimer);
+    setPaused(false);
+
+    const score = S.score;
+    S.lastScore = score;
+    const oldBest = store.get('wsg_best', 0);
+    const newBest = Math.max(oldBest, score);
+    store.set('wsg_best', newBest);
+
+    const stats = store.get('wsg_stats', { games: 0, correct: 0, bestCombo: 0 });
+    stats.games++;
+    stats.correct += S.correct;
+    stats.bestCombo = Math.max(stats.bestCombo, S.bestCombo);
+    store.set('wsg_stats', stats);
+
+    addToBoard({
+      name: S.player.name,
+      country: S.player.country,
+      score,
+      mode: S.mode,
+      combo: S.bestCombo,
+      date: Scenes.dayKey()
+    });
+
+    if (S.mode === 'daily') store.set('wsg_daily', { date: Scenes.dayKey(), score });
+
+    const unlocked = Scenes.EXPRESSIONS.filter((ex) => ex.need > oldBest && ex.need <= newBest);
+    Sfx.play('over');
+    if (unlocked.length) setTimeout(() => Sfx.play('unlock'), 500);
+    showOver(score, oldBest, newBest, unlocked);
+  }
+
+  function showOver(score, oldBest, newBest, unlocked) {
+    $('#over-score').textContent = fmt(score);
+    $('#over-record').textContent =
+      score > 0 && score > oldBest ? '🏆 رقم قياسي جديد!' : 'أفضل نتيجة لك: ' + fmt(newBest);
+
+    const stats = $('#over-stats');
+    stats.innerHTML = '';
+    [
+      ['الوضع', MODE_LABEL[S.mode]],
+      ['إجابات صحيحة', S.correct],
+      ['أعلى سلسلة', S.bestCombo]
+    ].forEach(([k, v]) => {
+      const box = el('div', 'stat');
+      box.append(el('small', null, k), el('b', null, v));
+      stats.appendChild(box);
+    });
+
+    const uBox = $('#over-unlocks');
+    uBox.innerHTML = '';
+    if (unlocked.length) {
+      uBox.appendChild(el('p', 'unlock-title', '🔓 وجوه جديدة في الألبوم:'));
+      unlocked.forEach((ex) => uBox.appendChild(el('span', 'chip', ex.name + ' ' + ex.icon)));
+    }
+
+    $('#btn-again').style.display = S.mode === 'daily' ? 'none' : '';
+    showScreen('over');
+  }
+
+  /* ---------- المشاركة ---------- */
+
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    ta.remove();
+    toast(ok ? 'تم نسخ النتيجة 📋' : 'انسخ النص يدوياً من فضلك');
+  }
+
+  async function shareResult() {
+    const text = 'جبت ' + fmt(S.lastScore) + ' نقطة في "وش صار غريب؟" 😳 تقدر تتحداني؟';
+    const url = location.href.split('#')[0];
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'وش صار غريب؟', text, url });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const full = text + '\n' + url;
+    try {
+      await navigator.clipboard.writeText(full);
+      toast('تم نسخ النتيجة 📋');
+    } catch (e) {
+      fallbackCopy(full);
+    }
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+
+  function bindEvents() {
+    $$('[data-mode]').forEach((btn) => btn.addEventListener('click', () => startGame(btn.dataset.mode)));
+
+    $('#btn-dice').addEventListener('click', () => {
+      $('#player-name').value = randomName();
+      Sfx.play('click');
+    });
+
+    $('#btn-sound').addEventListener('click', () => {
+      Sfx.toggle();
+      refreshSoundBtn();
+      Sfx.play('click');
+    });
+
+    $('#btn-dex').addEventListener('click', () => {
+      renderDex();
+      openModal('modal-dex');
+    });
+    $('#btn-settings').addEventListener('click', () => openModal('modal-settings'));
+
+    let armed = false;
+    $('#btn-reset').addEventListener('click', () => {
+      const btn = $('#btn-reset');
+      if (!armed) {
+        armed = true;
+        btn.textContent = 'اضغط مرة ثانية للتأكيد';
+        setTimeout(() => { armed = false; btn.textContent = '🗑️ مسح تقدمي'; }, 3000);
+        return;
+      }
+      armed = false;
+      try {
+        ['wsg_best', 'wsg_stats', 'wsg_board', 'wsg_daily', 'wsg_player'].forEach((k) => localStorage.removeItem(k));
+      } catch (e) { /* التخزين غير متاح */ }
+      $('#player-name').value = '';
+      $('#player-country').value = '';
+      btn.textContent = '🗑️ مسح تقدمي';
+      renderHome();
+      toast('تم مسح التقدم');
+    });
+
+    let face = 0;
+    const faces = Scenes.EXPRESSIONS.map((x) => x.id);
+    const drawHero = () => {
+      $('#hero-face').innerHTML = '<svg viewBox="-70 -84 140 148" aria-hidden="true">' +
+        Scenes.faceSVG(faces[face], { cap: '#FF6B5B' }) + '</svg>';
+    };
+    $('#hero-face').addEventListener('click', () => {
+      face = (face + 1) % faces.length;
+      drawHero();
+      Sfx.play('click');
+    });
+    drawHero();
+
+    $('#btn-how').addEventListener('click', () => openModal('modal-how'));
+
+    $$('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    $$('.overlay').forEach((ov) =>
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) ov.classList.remove('show');
+      })
+    );
+
+    $('#btn-strange').addEventListener('click', () => answer('strange'));
+    $('#btn-normal').addEventListener('click', () => answer('normal'));
+    $('#stage').addEventListener('click', (e) => {
+      const svg = $('#stage svg');
+      if (!svg) return;
+      answer('tap', svgPoint(svg, e.clientX, e.clientY));
+    });
+
+    $('#tool-hint').addEventListener('click', () => useTool('hint'));
+    $('#tool-freeze').addEventListener('click', () => useTool('freeze'));
+    $('#tool-shield').addEventListener('click', () => useTool('shield'));
+
+    $('#btn-pause').addEventListener('click', () => setPaused(!S.paused));
+    $('#btn-resume').addEventListener('click', () => setPaused(false));
+    $('#btn-quit').addEventListener('click', () => endRun());
+
+    $('#btn-share').addEventListener('click', shareResult);
+    $('#btn-again').addEventListener('click', () => startGame(S.mode));
+    $('#btn-home').addEventListener('click', () => {
+      showScreen('home');
+      renderHome();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!S.running) return;
+      if (e.key === 'g' || e.key === 'G' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        answer('strange');
+      } else if (e.key === 'n' || e.key === 'N' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        answer('normal');
+      } else if (e.key === 'h' || e.key === 'H') {
+        useTool('hint');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && S.running && !S.paused) setPaused(true);
+    });
+
+    document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
+  }
+
+  function init() {
+    populateCountries();
+    const saved = store.get('wsg_player', null);
+    if (saved) {
+      $('#player-name').value = saved.name || '';
+      $('#player-country').value = saved.country || '';
+    }
+    bindEvents();
+    refreshSoundBtn();
+    renderHome();
+    showScreen('home');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
